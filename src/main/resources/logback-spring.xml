@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <springProperty scope="context" name="serverName" source="HOSTNAME"/>
+  <springProperty scope="context" name="springAppName" source="spring.application.name"/>
+  <springProperty scope="context" name="LOG_PATH" source="logs.path" defaultValue="./logs"/>
+
+  <Property name="logPattern" value="%d{yyyy-MM-dd HH:mm:ss} %p %C %m%n"/>
+  <!-- This is console appender -->
+  <appender name="STDOUT"
+            class="ch.qos.logback.core.ConsoleAppender">
+    <layout class="ch.qos.logback.classic.PatternLayout">
+      <Pattern>${logPattern}</Pattern>
+    </layout>
+  </appender>
+
+  <appender name="ASYNC_STDOUT"
+            class="ch.qos.logback.classic.AsyncAppender">
+    <discardingThreshold>0
+    </discardingThreshold> <!-- default 20, means drop lower event when has 20% capacity remaining -->
+    <appender-ref ref="STDOUT"/>
+    <queueSize>256</queueSize> <!-- default 256 -->
+    <includeCallerData>false</includeCallerData><!-- default false -->
+    <neverBlock>false</neverBlock><!-- default false, set to true to cause
+the Appender not block the application and just drop the messages -->
+  </appender>
+
+  <!-- This is roling file appender class="ch.qos.logback.classic.AsyncAppender"-->
+  <appender name="FILE"
+            class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOG_PATH}/${serverName}/${springAppName}.log</file>
+    <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+      <Pattern>${logPattern}</Pattern>
+    </encoder>
+
+    <rollingPolicy
+            class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <!-- rollover daily and when the file reaches 10 MegaBytes -->
+      <fileNamePattern>${LOG_PATH}/backup/${springAppName}-%d{yyyy-MM-dd}.%i.log.gz
+      </fileNamePattern>
+      <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+        <maxFileSize>10MB</maxFileSize>
+      </timeBasedFileNamingAndTriggeringPolicy>
+    </rollingPolicy>
+  </appender>
+  <appender name="ASYNC_FILE"
+            class="ch.qos.logback.classic.AsyncAppender">
+    <discardingThreshold>0
+    </discardingThreshold> <!-- default 20, means drop lower event when has 20% capacity remaining -->
+    <appender-ref ref="FILE"/>
+    <queueSize>256</queueSize> <!-- default 256 -->
+    <includeCallerData>false</includeCallerData><!-- default false -->
+    <neverBlock>false</neverBlock><!-- default false, set to true to cause
+the Appender not block the application and just drop the messages -->
+  </appender>
+  <logger name="org.keycloak" level="ERROR" />
+  <logger name="org.keycloak.models.jpa.entities" level="ERROR" />
+  <logger name="io.lettuce" level="ERROR" />
+  <logger name="org.springframework" level="ERROR" />
+
+  <root level="INFO">
+    <appender-ref ref="ASYNC_STDOUT"/>
+    <appender-ref ref="ASYNC_FILE"/>
+  </root>
+
+  <logger name="com" additivity="false" level="INFO">
+    <appender-ref ref="ASYNC_STDOUT"/>
+    <appender-ref ref="ASYNC_FILE"/>
+  </logger>
+
+</configuration>

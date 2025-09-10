@@ -1,0 +1,287 @@
+jira:
+  base-url: ${JIRA_BASE_URL}
+  api-token: ${JIRA_API_TOKEN}
+  fields:
+    workingType: ${JIRA_WORKING_TYPE}
+    processInstanceID: ${JIRA_PROCESS_INSTANCE_ID}
+
+tasklist:
+  client:
+    profile: ${TASKLIST_CLIENT_PROFILE}
+    enabled: ${TASKLIST_CLIENT_ENABLED:true}
+    base-url: ${TASKLIST_BASE_URL}
+    auth-url: ${TASKLIST_AUTH_URL}
+    audience: ${TASKLIST_AUDIENCE}
+    client-id: ${TASKLIST_CLIENT_ID}
+    client-secret: ${TASKLIST_CLIENT_SECRET}
+
+operate:
+  baseUrl: ${OPERATE_BASE_URL}
+
+change-config:
+  projectId: ${CHANGE_PROJECT_ID}
+  processDefinitionId: ${CHANGE_PROCESS_DEFINITION_ID}
+  kafkaTopic: ${CHANGE_KAFKA_TOPIC}
+  kafkaGroup: ${CHANGE_KAFKA_GROUP}
+  formId: ${CHANGE_FORM_ID}
+  lsIssuesTypeSupported:
+    - "Malware"
+    - "Pentest"
+    - "NULL"
+    - "approvalCAB"
+    - "CHANGE_MNG_APPROVAL"
+    - "GRC"
+    - "DEFAULT"
+    - "ITSM"
+  lsIssueEventConfig:
+    - issueType: "NULL"
+      actionType: "startProcessInstance"
+      issueStatus:
+        - "In Progress"
+    - issueType: "ITSM"
+      eventName: "Jira-Event-Change-ITSM"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Done"
+    - issueType: "Malware"
+      eventName: "Jira-Event-Change-Scan-Malware"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Done"
+    - issueType: "Pentest"
+      eventName: "Jira-Event-Change-Pentest"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Done"
+    - issueType: "DEFAULT"
+      eventName: "Jira-Event-Monitoring"
+      correlationBuilder: "DEFAULT"
+      actionType: "sendEventMessage"
+      issueStatus:
+        - "Done"
+    - issueType: "approvalCAB"
+      eventName: "Jira-Event-Change-Approval"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Approve"
+        - "Cancel"
+    - issueType: "GRC"
+      eventName: "Jira-Event-Change-RGC-Launch"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Done"
+    - issueType: "CHANGE_MNG_APPROVAL"
+      eventName: "Jira-Event-Change-RGC-Launch"
+      correlationBuilder: "DEFAULT"
+      actionType: "callAPIEndUserTask"
+      issueStatus:
+        - "Approve"
+        - "Cancel"
+
+zeebe:
+  client:
+    broker:
+      gateway-address: ${ZEEBE_BROKER_GATEWAY_ADDRESS}
+    security:
+      plaintext: true
+
+zeebe-env:
+  authorization-server-url: ${ZEEBE_AUTHORIZATION_SERVER_URL_ENV}
+  grpc: ${ZEEBE_GRPC_ENV}
+  audience: ${ZEEBE_AUDIENCE_ENV}
+  client-id: ${ZEEBE_CLIENT_ID_ENV}
+  client-secret: ${ZEEBE_CLIENT_SECRET_ENV}
+  grant_type: ${ZEEBE_GRANT_TYPE_ENV}
+#  cert-path: ${ZEEBE_CERT_PATH_ENV}
+
+server:
+  port: ${SERVER_PORT:8090}
+
+spring:
+  application:
+    name: "bpm-app"
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_GROUP:group_id}
+      auto-offset-reset: ${KAFKA_CONSUMER_AUTO_OFFSET_RESET:earliest}
+      key-deserializer: ${KAFKA_CONSUMER_KEY_DESERIALIZER:org.apache.kafka.common.serialization.StringDeserializer}
+      value-deserializer: ${KAFKA_CONSUMER_VALUE_DESERIALIZER:org.apache.kafka.common.serialization.StringDeserializer}
+      fetch-max-wait-ms: ${KAFKA_CONSUMER_FETCH_MAX_WAIT_MS:5000}
+    producer:
+      key-serializer: ${KAFKA_PRODUCER_KEY_SERIALIZER:org.apache.kafka.common.serialization.StringSerializer}
+      value-serializer: ${KAFKA_PRODUCER_VALUE_SERIALIZER:org.apache.kafka.common.serialization.StringSerializer}
+      retries: ${KAFKA_PRODUCER_RETRIES:5}
+      request-timeout-ms: ${KAFKA_PRODUCER_REQUEST_TIMEOUT_MS:30000}
+    properties:
+      request.timeout.ms: ${KAFKA_PROPERTIES_REQUEST_TIMEOUT_MS:30000}
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod}
+  main:
+    allow-bean-definition-overriding: true
+  data:
+    mongodb:
+      uri: ${MONGODB_DAY0FF_SERVICE}
+  datasource:
+    url: ${SOAR_POSTGRES_DB_URL:jdbc:postgresql://localhost:5435/bpm_db}
+    username: ${SOAR_POSTGRES_DB_USERNAME:postgres}
+    password: ${SOAR_POSTGRES_DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${HIKARI_MAXIMUM_POOL_SIZE:20}
+      minimum-idle: ${HIKARI_MINIMUM_IDLE:5}
+      leak-detection-threshold: ${HIKARI_LEAK_DETECTION_THRESHOLD:2000}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:ducanh9a3tb@gmail.com}
+    password: ${MAIL_PASSWORD:yhuboooghdyjaxdx}
+    properties:
+      mail:
+        smtp:
+          auth: ${PROPERTIES_MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE:true}
+          ssl:
+            trust: ${MAIL_SSL_TRUST:smtp.gmail.com}
+        debug: true
+#    freemarker:
+#      template-loader-path: classpath:/templates/
+#      suffix: .ftl
+
+dayoff-config:
+  projectId: ${DAYOFF_PROJECT_ID}
+  processDefinitionId: ${DAYOFF_PROCESS_DEFINITION_ID}
+  formId: ${DAYOFF_FORM_ID}
+  adminApprove: ${DAYOFF_ADMIN_APPROVE}
+  lsIssuesTypeSupported:
+    - ${DAYOFF_LS_ISSUES_TYPE_SUPPORTED}
+  lsIssueEventConfig:
+    - issueType: ${DAYOFF_ISSUE_EVENT_0_TYPE}
+      actionType: ${DAYOFF_ISSUE_EVENT_0_ACTION}
+      issueStatus:
+        - ${DAYOFF_ISSUE_EVENT_0_STATUS}
+  lsIssuesStatus:
+    - waitingForTeamleadApprove: ${DAYOFF_STATUS_WAITING_TEAMLEAD}
+    - waitingForBoDApprove: ${DAYOFF_STATUS_WAITING_BOD}
+    - waitingForHrApprove: ${DAYOFF_STATUS_WAITING_HR}
+    - canceled: ${DAYOFF_STATUS_CANCELED}
+    - resolved: ${DAYOFF_STATUS_RESOLVED}
+    - inProgress: ${DAYOFF_STATUS_IN_PROGRESS}
+    - closed: ${DAYOFF_STATUS_CLOSED}
+  lsSlaName:
+    - slaTeamLead: ${DAYOFF_SLA_TEAMLEAD}
+    - slaHr: ${DAYOFF_SLA_HR}
+
+minio:
+  endpoint: ${MINIO_ENDPOINT}
+  access-key: ${MINIO_ACCESS_KEY}
+  secret-key: ${MINIO_SECRET_KEY}
+camunda:
+  start-process-events:
+    - ${SOAR_EVENT_0:CASE_CREATED}
+    - ${SOAR_EVENT_1:UNKNOWN}
+    - ${SOAR_EVENT_2:UNKNOWN}
+    - ${SOAR_EVENT_3:UNKNOWN}
+    - ${SOAR_EVENT_4:UNKNOWN}
+    - ${SOAR_EVENT_5:UNKNOWN}
+
+  send-event-message:
+    - event: ${SOAR_EVENT_SEND_MESSAGE_0:CASE_UPDATED}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_0:ALERT_TRIAGE_RECEIVER_RESULT}
+    - event: ${SOAR_EVENT_SEND_MESSAGE_1:UNKNOWN}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_1:UNKNOWN}
+    - event: ${SOAR_EVENT_SEND_MESSAGE_2:UNKNOWN}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_2:UNKNOWN}
+    - event: ${SOAR_EVENT_SEND_MESSAGE_3:UNKNOWN}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_3:UNKNOWN}
+    - event: ${SOAR_EVENT_SEND_MESSAGE_4:UNKNOWN}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_4:UNKNOWN}
+    - event: ${SOAR_EVENT_SEND_MESSAGE_5:UNKNOWN}
+      messageName: ${SOAR_EVENT_MESSAGE_NAME_5:UNKNOWN}
+
+  end-user-task:
+    - ${SOAR_EVENT_END_TASK_0:UNKNOWN}
+    - ${SOAR_EVENT_END_TASK_1:UNKNOWN}
+    - ${SOAR_EVENT_END_TASK_2:UNKNOWN}
+    - ${SOAR_EVENT_END_TASK_3:UNKNOWN}
+    - ${SOAR_EVENT_END_TASK_4:UNKNOWN}
+    - ${SOAR_EVENT_END_TASK_5:UNKNOWN}
+soar:
+  hard-token: ${SOAR_BE_HARD_TOKEN:dad25c901-6dfd-454e-8366-3139661e1243}
+  url: ${SOAR_BE_URL:http://soar-be:8088}
+
+service-notification-bot:
+  url: ${SERVICE_BOT_URL_SEND_MESSAGE:https://soar-bot.lab.ncc.local/api/v1/send-messages}
+  email: ${EMAIL_SENDER:anhdd16.cdc@gmail.com}
+  senderName: ${SERVICE_BOT_SENDER_NAME:[TENDINHDANH_CUCA05]}
+
+signet:
+  apis:
+    project-ldtt4:
+      url: ${SIGNET_API_URL}
+      bearer-token: ${SIGNET_API_BEARER_TOKEN}
+      kafka-topic: ${KAFKA_SIGNET_TOPIC:signet-topic}
+      kafka-group: ${KAFKA_SIGNET_GROUP:signet_group_id}
+      kafka-topic-consume: ${KAFKA_TOPIC_CONSUME:signet-topic}
+    project-cbtt4:
+      url: ${SIGNET_PROJECT_B_URL:https://projects.signetsystem.com/api/stask-api/v1/tasks/integrations/}
+      bearer-token: ${SIGNET_PROJECT_B_TOKEN:68a2e610e0ea84838bbf611fejxpnmngtoddm2ouztgi4igfz3t6dxuo7iy3sbrx}
+      kafka-topic: ${KAFKA_PROJECT_B_TOPIC:signet-topic}
+      kafka-group: ${KAFKA_PROJECT_B_GROUP:signet_group_id}
+      kafka-topic-consume: ${KAFKA_PROJECT_B_TOPIC_CONSUME:signet-topic}
+
+status-mapping:
+  waiting: ${STATUS_ID_WAITING:b9034a1b-f3b6-46c7-a0af-9f3b80e6dd67}
+  accept: ${STATUS_ID_ACCEPT:8efa4824-6c4c-4aaf-9f71-688275c4d7dd}
+  reject: ${STATUS_ID_REJECT:ffff7ad3-1a4d-4a0f-ae53-07f40938ea15}
+  cbvtAccept: ${STATUS_CBTT4_ACCEPT:b29b9133-7b02-4d11-8995-3fa8d50252bb}
+
+
+
+user-task-xdd:
+  create_task_cbtt4: ${CREATE_TASK_CBTT4:Activity_ctt4}
+  create_task_ldtt4: ${CREATE_TASK_LDTT4:Activity_ldtt4}
+  create_task_ldc: ${CREATE_TASK_LDC:Activity_ldc}
+  create_task_tlp: ${CREATE_TASK_TLP:Activity_tlp}
+  create_task_vt: ${CREATE_TASK_VT:Activity_vt}
+  create_task_kt: ${CREATE_TASK_KT:Activity_kt}
+  create_task_xnhs: ${CREATE_TASK_XNHS:Activity_xnhs}
+
+
+nextcloud:
+  base-url: ${NEXTCLOUD_BASE_URL:http://10.10.10.20}
+  username: ${NEXTCLOUD_USERNAME:nextcloud}
+  password: ${NEXTCLOUD_PASSWORD:nextcloud}
+  document-path: ${NEXTCLOUD_DOCUMENT_PATH:/remote.php/dav/files/}
+  share-api-path: ${NEXTCLOUD_SHARE_API_PATH:/ocs/v2.php/apps/files_sharing/api/v1/shares}
+  directory: ${NEXTCLOUD_DIRECTORY:/tmp/anhdd/Pictures}
+
+bpmTaskId:
+  maxRetries: ${MAX_RETRIES:5}
+  initialDelayMs: ${DELAY_MS:2000}
+  jobConfigMinutes: ${JOB_CONFIG_MINUTES:1}
+
+
+kafka:
+#  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  groups:
+    jwm: ${KAFKA_GROUP_JWM:jwm-consumer-group}
+    # order: ${KAFKA_GROUP_ORDER:order-consumer-group}
+    # payment: ${KAFKA_GROUP_PAYMENT:payment-consumer-group}
+  topics:
+    jwm: ${KAFKA_TOPIC_JWM:jwm-topic}
+    # order: ${KAFKA_TOPIC_ORDER:order.events}
+    # payment: ${KAFKA_TOPIC_PAYMENT:payment.events}
